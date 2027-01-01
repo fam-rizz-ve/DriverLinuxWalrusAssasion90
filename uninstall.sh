@@ -55,7 +55,10 @@ remove_udev_rule() {
 remove_install_dir() {
     info "Removing ${INSTALL_DIR}..."
     rm -rf "${INSTALL_DIR}"
-    ok "Install directory removed"
+    rm -f "${HOME}/.local/bin/walrus-config" "${HOME}/.local/bin/walrus-gui"
+    rm -f "${HOME}/.local/share/applications/walrus-lcd.desktop"
+    rm -f "${HOME}/.local/share/icons/hicolor/scalable/apps/walrus-lcd.svg"
+    ok "Install directory and desktop files removed"
 }
 
 # ---- Main ----------------------------------------------------------------

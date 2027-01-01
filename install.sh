@@ -14,11 +14,16 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC_DRIVER="${REPO_DIR}/src/walrus_lcd.py"
 SRC_CONFIG_TOOL="${REPO_DIR}/src/config_walrus.py"
+SRC_GUI="${REPO_DIR}/src/walrus_gui.py"
 SRC_CONFIG_EXAMPLE="${REPO_DIR}/src/config.example.toml"
+SRC_DESKTOP="${REPO_DIR}/packaging/walrus-lcd.desktop"
+SRC_ICON="${REPO_DIR}/assets/walrus-lcd.svg"
 UDEV_RULE="${REPO_DIR}/udev/99-cooler-lcd.rules"
 SERVICE_TEMPLATE="${REPO_DIR}/systemd/cooler-lcd.service"
 INSTALL_DIR="${HOME}/.local/share/walrus-lcd"
 BIN_DIR="${HOME}/.local/bin"
+APPS_DIR="${HOME}/.local/share/applications"
+ICONS_DIR="${HOME}/.local/share/icons/hicolor/scalable/apps"
 CONFIG_PATH="${INSTALL_DIR}/config.toml"
 SERVICE_DIR="${HOME}/.config/systemd/user"
 SERVICE_NAME="cooler-lcd.service"
@@ -89,6 +94,21 @@ install_config_tool() {
 
     mkdir -p "${BIN_DIR}"
     ln -sf "${INSTALL_DIR}/config_walrus.py" "${BIN_DIR}/walrus-config"
+
+    if [[ -f "${SRC_GUI}" ]]; then
+        cp "${SRC_GUI}" "${INSTALL_DIR}/walrus_gui.py"
+        chmod +x "${INSTALL_DIR}/walrus_gui.py"
+        ln -sf "${INSTALL_DIR}/walrus_gui.py" "${BIN_DIR}/walrus-gui"
+    fi
+    if [[ -f "${SRC_DESKTOP}" ]]; then
+        mkdir -p "${APPS_DIR}"
+        cp "${SRC_DESKTOP}" "${APPS_DIR}/walrus-lcd.desktop"
+        sed -i "s|^Exec=walrus-gui|Exec=${BIN_DIR}/walrus-gui|g" "${APPS_DIR}/walrus-lcd.desktop"
+    fi
+    if [[ -f "${SRC_ICON}" ]]; then
+        mkdir -p "${ICONS_DIR}"
+        cp "${SRC_ICON}" "${ICONS_DIR}/walrus-lcd.svg"
+    fi
 
     if [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then
         warn "~/.local/bin is not in your PATH"
@@ -205,6 +225,7 @@ main() {
     echo -e "  Config tool: ${CYAN}${BIN_DIR}/walrus-config${NC}"
     echo ""
     echo -e "  ${BOLD}Configure anytime:${NC} ${CYAN}walrus-config${NC}"
+    echo -e "  ${BOLD}Open GUI:${NC}          ${CYAN}walrus-gui${NC} (or ${CYAN}make gui${NC})"
     echo ""
     echo -e "  ${BOLD}Quick commands:${NC}"
     echo -e "    Check status:  ${CYAN}make status${NC}"

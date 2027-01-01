@@ -1,0 +1,56 @@
+# Maintainer: fam-rizz-ve <fam-rizz-ve@users.noreply.github.com>
+pkgname=walrus-lcd-driver
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Native Linux LCD display driver and PyQt6 GUI for UPSIREN Walrus Assassin 90 CPU cooler"
+arch=('any')
+url="https://github.com/fam-rizz-ve/DriverLinuxWalrusAssasion90"
+license=('MIT')
+depends=(
+  'python'
+  'python-psutil'
+  'hidapi'
+)
+optdepends=(
+  'python-pyqt6: graphical manager (walrus-gui)'
+  'python-nvidia-ml-py: NVIDIA GPU temperature monitoring'
+  'lm_sensors: additional CPU sensor detection'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "${srcdir}/DriverLinuxWalrusAssasion90-${pkgver}"
+
+  # Application files
+  install -d "${pkgdir}/usr/lib/walrus-lcd"
+  install -m755 src/walrus_lcd.py "${pkgdir}/usr/lib/walrus-lcd/walrus_lcd.py"
+  install -m755 src/config_walrus.py "${pkgdir}/usr/lib/walrus-lcd/config_walrus.py"
+  install -m755 src/walrus_gui.py "${pkgdir}/usr/lib/walrus-lcd/walrus_gui.py"
+  install -m644 src/config.example.toml "${pkgdir}/usr/lib/walrus-lcd/config.example.toml"
+
+  # CLI & GUI launchers
+  install -d "${pkgdir}/usr/bin"
+  ln -s /usr/lib/walrus-lcd/walrus_lcd.py "${pkgdir}/usr/bin/walrus-lcd"
+  ln -s /usr/lib/walrus-lcd/config_walrus.py "${pkgdir}/usr/bin/walrus-config"
+  ln -s /usr/lib/walrus-lcd/walrus_gui.py "${pkgdir}/usr/bin/walrus-gui"
+
+  # systemd user service
+  install -d "${pkgdir}/usr/lib/systemd/user"
+  sed \
+    -e "s|__INSTALL_DIR__|/usr/lib/walrus-lcd|g" \
+    -e "s|__VENV_PYTHON__|/usr/bin/python3|g" \
+    systemd/cooler-lcd.service > "${pkgdir}/usr/lib/systemd/user/cooler-lcd.service"
+  chmod 644 "${pkgdir}/usr/lib/systemd/user/cooler-lcd.service"
+
+  # udev rule
+  install -Dm644 udev/99-cooler-lcd.rules "${pkgdir}/usr/lib/udev/rules.d/99-cooler-lcd.rules"
+
+  # Desktop entry & icon
+  install -Dm644 packaging/walrus-lcd.desktop "${pkgdir}/usr/share/applications/walrus-lcd.desktop"
+  install -Dm644 assets/walrus-lcd.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/walrus-lcd.svg"
+
+  # Documentation & license
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

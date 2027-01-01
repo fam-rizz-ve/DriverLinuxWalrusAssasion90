@@ -1,0 +1,143 @@
+name: Build & Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-archives-and-deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Determine version
+        id: ver
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build source archives (.tar.gz & .zip)
+        run: |
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="walrus-lcd-driver-${{ steps.ver.outputs.version }}/" HEAD -o "dist/walrus-lcd-driver-${{ steps.ver.outputs.version }}.tar.gz"
+          git archive --format=zip --prefix="walrus-lcd-driver-${{ steps.ver.outputs.version }}/" HEAD -o "dist/walrus-lcd-driver-${{ steps.ver.outputs.version }}.zip"
+
+      - name: Build Debian/Ubuntu .deb
+        run: |
+          chmod +x packaging/debian/build-deb.sh
+          ./packaging/debian/build-deb.sh "${{ steps.ver.outputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archives-and-deb
+          path: dist/*
+
+  build-arch:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Determine version
+        id: ver
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Arch Linux package (.pkg.tar.zst)
+        run: |
+          mkdir -p dist
+          useradd -m builder
+          chown -R builder:builder .
+          su - builder -c "
+            set -e
+            cd '${PWD}'
+            TARBALL='/tmp/walrus-lcd-driver-${{ steps.ver.outputs.version }}.tar.gz'
+            tar --exclude='.git' --exclude='dist' --transform='s,^,DriverLinuxWalrusAssasion90-${{ steps.ver.outputs.version }}/,' -czf \"\${TARBALL}\" .
+            cp packaging/arch/PKGBUILD /tmp/PKGBUILD
+            sed -i \"s|^source=.*|source=('file://\${TARBALL}')|\" /tmp/PKGBUILD
+            sed -i \"s|^pkgver=.*|pkgver=${{ steps.ver.outputs.version }}|\" /tmp/PKGBUILD
+            cd /tmp
+            makepkg -s --noconfirm --nodeps
+            cp /tmp/*.pkg.tar.zst '${PWD}/dist/'
+          "
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-pkg
+          path: dist/*.pkg.tar.zst
+
+  build-appimage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Determine version
+        id: ver
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-cursor0 libegl1 libgl1 fuse file
+          pip install PyQt6 psutil pynvml pyinstaller
+          curl -fsSL -o /usr/local/bin/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /usr/local/bin/appimagetool
+
+      - name: Build AppImage
+        run: |
+          chmod +x packaging/appimage/build-appimage.sh
+          APPIMAGE_EXTRACT_AND_RUN=1 ./packaging/appimage/build-appimage.sh "${{ steps.ver.outputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: dist/*.AppImage
+
+  publish-release:
+    needs: [build-archives-and-deb, build-arch, build-appimage]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: "Walrus LCD Driver ${{ github.event.inputs.tag || github.ref_name }}"
+          generate_release_notes: true
+          files: release-assets/*

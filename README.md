@@ -48,7 +48,8 @@ That's it. The display will show your CPU temperature within seconds.
 
 | Command | Description |
 |---------|-------------|
-| `walrus-config` or `make config` | 🐋 Interactive configuration tool |
+| `walrus-gui` or `make gui` | 🖥️ Launch graphical control center (PyQt6) |
+| `walrus-config` or `make config` | 🐋 Interactive CLI configuration tool |
 | `make status` | Show service status |
 | `make logs` | Follow service logs |
 | `make restart` | Restart the service |
@@ -254,9 +255,10 @@ lsusb | grep 5131
 
 | Target | Description |
 |--------|-------------|
-| `make install` | Install driver, udev rule, and systemd service |
-| `make uninstall` | Remove driver and all configuration |
-| `make config` | Interactive configuration tool (temperature source, refresh, etc.) |
+| `make install` | Install driver, GUI, udev rule, and systemd service |
+| `make uninstall` | Remove driver, GUI, and all configuration |
+| `make gui` | Launch graphical control center (PyQt6) |
+| `make config` | Interactive CLI configuration tool (temperature source, refresh, etc.) |
 | `make status` | Show service status |
 | `make logs` | Follow service logs (Ctrl-C to exit) |
 | `make restart` | Restart the service |
@@ -277,6 +279,33 @@ lsusb | grep 5131
 | Display shows "h1" error | Temperature >120°C — check your system cooling |
 
 > Full troubleshooting guide: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+
+---
+
+## 🖥️ Graphical Interface (`walrus-gui`)
+
+Manage everything without touching the terminal:
+
+```bash
+walrus-gui
+# or from source:
+make gui
+```
+
+Includes a live LCD preview, CPU/GPU sensor monitoring, USB HID device status, systemd service controls (Start / Stop / Restart / Autostart), configuration editor, and journald log viewer.
+
+Requires **PyQt6** (`python-pyqt6` on Arch, `python3-pyqt6` on Debian/Ubuntu, `python3-pyqt6` on Fedora, or `pip install PyQt6`).
+
+## 📦 Packaging & Releases
+
+Packaging manifests are included under `packaging/`:
+- **Arch Linux / AUR**: `packaging/arch/PKGBUILD` & `.SRCINFO`
+- **Debian / Ubuntu (`.deb`)**: `packaging/debian/build-deb.sh`
+- **Flatpak / Flathub**: `packaging/flatpak/io.github.fam_rizz_ve.WalrusLCD.yml`
+- **AppImage**: `packaging/appimage/build-appimage.sh`
+- **GitHub Releases CI**: `.github/workflows/release.yml` (builds `.tar.gz`, `.zip`, `.deb`, `.pkg.tar.zst`, `.AppImage`, and `SHA256SUMS.txt` on every `v*` tag push)
+
+See [packaging/PUBLISHING.md](packaging/PUBLISHING.md) for publishing instructions to AUR, Flathub, and APT.
 
 ---
 

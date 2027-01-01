@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="url(#ring)" stroke-width="5"/>
+  <circle cx="64" cy="64" r="42" fill="#090d16" stroke="#334155" stroke-width="3"/>
+  <circle cx="64" cy="64" r="36" fill="none" stroke="url(#ring)" stroke-width="2.5" stroke-dasharray="170 60" stroke-linecap="round"/>
+  <text x="64" y="72" text-anchor="middle" font-family="monospace" font-size="30" font-weight="bold" fill="#22d3ee">45°</text>
+  <text x="64" y="90" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="bold" letter-spacing="2" fill="#94a3b8">WALRUS</text>
+</svg>

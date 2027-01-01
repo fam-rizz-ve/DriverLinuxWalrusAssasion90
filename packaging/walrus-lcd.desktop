@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Walrus LCD Manager
+GenericName=CPU Cooler Display Manager
+Comment=Manage the UPSIREN Walrus Assassin 90 LCD display driver, sensors, and systemd service
+Exec=walrus-gui
+Icon=walrus-lcd
+Terminal=false
+Categories=System;Settings;HardwareSettings;Monitor;
+Keywords=walrus;cooler;lcd;temperature;upsiren;cpu;gpu;
+StartupWMClass=walrus-gui

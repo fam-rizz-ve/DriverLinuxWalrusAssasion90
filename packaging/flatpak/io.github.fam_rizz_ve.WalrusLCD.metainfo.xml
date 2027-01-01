@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.fam_rizz_ve.WalrusLCD</id>
+  <name>Walrus LCD Manager</name>
+  <summary>Native Linux driver and GUI for UPSIREN Walrus Assassin 90 cooler display</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>
+      Manage the UPSIREN Walrus Assassin 90 USB HID (5131:2007) LCD CPU cooler display on Linux.
+      Monitor real-time CPU and GPU temperatures, configure display mode and refresh interval,
+      and control the background systemd service from a clean dark-themed desktop interface.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.fam_rizz_ve.WalrusLCD.desktop</launchable>
+  <url type="homepage">https://github.com/fam-rizz-ve/DriverLinuxWalrusAssasion90</url>
+  <url type="bugtracker">https://github.com/fam-rizz-ve/DriverLinuxWalrusAssasion90/issues</url>
+  <developer id="io.github.fam_rizz_ve">
+    <name>fam-rizz-ve</name>
+  </developer>
+  <releases>
+    <release version="1.0.0" date="2027-01-01">
+      <description>
+        <p>First official release featuring the PyQt6 desktop GUI, CLI config tool, systemd service, and multi-distro packaging.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

@@ -26,5 +26,12 @@ WALRUS_payload_dec.bin
 .DS_Store
 Thumbs.db
 
+# Build artifacts
+dist/
+*.pkg.tar.zst
+*.deb
+*.AppImage
+*.flatpak
+
 # Logs
 *.log

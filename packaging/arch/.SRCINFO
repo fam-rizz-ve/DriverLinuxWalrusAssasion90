@@ -1,0 +1,17 @@
+pkgbase = walrus-lcd-driver
+	pkgdesc = Native Linux LCD display driver and PyQt6 GUI for UPSIREN Walrus Assassin 90 CPU cooler
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/fam-rizz-ve/DriverLinuxWalrusAssasion90
+	arch = any
+	license = MIT
+	depends = python
+	depends = python-psutil
+	depends = hidapi
+	optdepends = python-pyqt6: graphical manager (walrus-gui)
+	optdepends = python-nvidia-ml-py: NVIDIA GPU temperature monitoring
+	optdepends = lm_sensors: additional CPU sensor detection
+	source = walrus-lcd-driver-1.0.0.tar.gz::https://github.com/fam-rizz-ve/DriverLinuxWalrusAssasion90/archive/refs/tags/v1.0.0.tar.gz
+	sha256sums = SKIP
+
+pkgname = walrus-lcd-driver
